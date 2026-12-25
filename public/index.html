@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-aic-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Fernhill Goods order desk</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/page.css">
+  <script type="module" src="/page.js"></script>
+</head>
+<body>
+  <header>
+    <h1><span class="shop">Fernhill Goods</span> Order desk</h1>
+    <p id="mode"></p>
+  </header>
+  <main>
+    <div class="desk">
+      <section aria-labelledby="orders-title">
+        <h2 id="orders-title">Orders</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Item</th><th scope="col" class="amount">Total</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </section>
+      <section aria-labelledby="refunds-title">
+        <h2 id="refunds-title">Refunds</h2>
+        <label class="switch">
+          <input type="checkbox" role="switch" id="drop" aria-describedby="drop-help">
+          <span>Drop the connection after the next refund</span>
+        </label>
+        <p id="drop-help">The server saves the refund, then cuts the line before it answers.</p>
+        <div class="counts">
+          <div>
+            <h3>What the server received</h3>
+            <p class="count" role="status"><strong id="received-count">0</strong> <span id="received-unit">refund requests</span></p>
+            <ol id="received"></ol>
+          </div>
+          <div>
+            <h3>What the desk recorded</h3>
+            <p class="count" role="status"><strong id="refund-count">0</strong> <span id="refund-unit">refunds</span></p>
+            <ol id="refunds"></ol>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aiconnect-chat variant="inline" mcp="/api/mcp" approval="ask" free-answers="false"
+      heading="Order assistant"
+      intro="Ask about an order, or ask for a refund. You approve every refund before it happens."
+      placeholder="Ask about an order"
+      suggestions='["Which orders are there?", "Refund A-1001, it arrived broken"]'
+      tool-labels='{"find_orders": "Finding orders", "get_order": "Reading the order", "refund_order": "Refund an order"}'
+      system="You help the staff of Fernhill Goods, a made-up shop. Look orders up before you answer. Refund an order only when the user asks for it. If a refund fails or its outcome is unknown, read the order before you say or do anything else."></aiconnect-chat>
+  </main>
+</body>
+</html>
