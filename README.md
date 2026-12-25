@@ -88,7 +88,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-- `npm test` runs 15 tests of the refund rules and the MCP tools. One of them writes a second refund straight into the database and checks that the database refuses it.
+- `npm test` runs 16 tests of the refund rules, the MCP tools and the server. One of them writes a second refund straight into the database and checks that the database refuses it.
 - `npm run test:browser` runs 12 tests in Chromium: streaming, Stop, Approve, Decline, three kinds of lost answer, the same request sent twice, the switch, the scripted label, and the page without a wallet.
 
 The same commands, with `npm audit`, are in [the CI file](.github/workflows/ci.yml).
