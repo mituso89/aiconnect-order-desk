@@ -13,15 +13,15 @@ The chat is [TensorPass AI Connect](https://github.com/tensorpass/aiconnect), so
 1. You ask for a refund. A card asks you to approve it.
 2. You approve once. The page sends one request.
 3. The server saves the refund, then the connection drops before the answer.
-4. The browser sends the same request again by itself. You see nothing of this.
+4. The browser sends the same request again by itself. The chat shows nothing of this.
 5. The server finds the refund it already saved and returns it.
 
 | Server | Requests received | Refunds recorded | The chat said |
 | --- | --- | --- | --- |
 | With the rule (this project) | 2 | **1** | A-1001 has one refund: $18.00, refund number 1. It was already saved, so this request changed nothing. |
-| Rule removed, for comparison | 2 | **2** | Done. A-1001 is refunded: $18.00, refund number 1. |
+| `UNIQUE` and `ON CONFLICT` both removed, for comparison | 2 | **2** | Done. A-1001 is refunded: $18.00, refund number 1. |
 
-Each row gave the same result in 5 runs out of 5, in the Chromium 161 that Playwright installs. The second row comes from a copy with the rule taken out. The chat there reports one refund while the shop has paid two.
+Each row gave the same result in 5 runs out of 5, in the Chromium 161 that Playwright installs. The second row comes from a copy with `UNIQUE` and the `ON CONFLICT` clause both removed from `server/orders.ts`. Take out only one of them and the desk fails with a database error instead. The chat there reports one refund while the shop has paid two.
 
 The number of requests is the browser's choice. TensorPass has seen three. So the tests check for one refund, not for an exact number of repeats by the browser.
 
