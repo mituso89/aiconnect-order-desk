@@ -139,7 +139,7 @@ test('the same approved request sent again leaves one refund', async ({ page }) 
   await expect(answer(page)).toContainText('A-1001 is refunded');
   const copy = await page.request.post('/api/mcp', {
     data: approved.postData()!,
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    headers: approved.headers(),
   });
   expect(await copy.text()).toContain('already refunded, nothing changed');
   expect((await deskState(page)).received).toHaveLength(2);

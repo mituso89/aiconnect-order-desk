@@ -3,15 +3,16 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { json } from 'node:stream/consumers';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { ErrorCode } from '@modelcontextprotocol/sdk/types.js';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import { OrderDesk } from './orders.ts';
 import { toolServer } from './tools.ts';
 import type { RefundRequest } from './tools.ts';
 
 const FAULTS = ['none', 'drop-once', 'drop-always', 'cut-body'] as const;
 type Fault = typeof FAULTS[number];
+
+const PARTIAL_ANSWER = 'HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 100\r\n\r\n{';
 
 interface ReceivedRequest extends RefundRequest {
   answered: boolean;
@@ -45,25 +46,15 @@ function deskId(request: IncomingMessage, response: ServerResponse): string {
 async function loseAnswer(fault: Fault, response: ServerResponse) {
   const closed = once(response, 'close');
   if (fault === 'cut-body') {
-    response.writeHead(200, { 'content-type': 'application/json' }).write('{', () => response.destroy());
+    response.socket?.write(PARTIAL_ANSWER, () => response.destroy());
   } else {
     response.destroy();
   }
   await closed;
 }
 
-async function declineNewerProtocol(request: IncomingMessage, response: ServerResponse) {
-  const { id } = await json(request) as { id: number | string };
-  const error = { code: ErrorCode.MethodNotFound, message: 'Method not found' };
-  response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id, error }));
-}
-
 async function serveMcp(request: IncomingMessage, response: ServerResponse, desk: Desk) {
-  if (request.headers['mcp-method'] === 'server/discover') {
-    await declineNewerProtocol(request, response);
-    return;
-  }
-  const tools = toolServer(desk.orders, async (refundRequest) => {
+  const handler = createMcpHandler(() => toolServer(desk.orders, async (refundRequest) => {
     const { fault } = desk;
     desk.received.push({ ...refundRequest, answered: fault === 'none' });
     if (fault === 'none') {
@@ -73,11 +64,8 @@ async function serveMcp(request: IncomingMessage, response: ServerResponse, desk
       desk.fault = 'none';
     }
     await loseAnswer(fault, response);
-  });
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  response.on('close', () => void tools.close());
-  await tools.connect(transport);
-  await transport.handleRequest(request, response);
+  }));
+  await toNodeHandler(handler)(request, response);
 }
 
 function serveDesk(response: ServerResponse, { orders, received, fault }: Desk) {
@@ -114,7 +102,11 @@ export function deskServer() {
   }
 
   return createServer(async (request, response) => {
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    const url = URL.parse(request.url ?? '/', 'http://localhost');
+    if (!url) {
+      response.writeHead(400).end();
+      return;
+    }
     const route = `${request.method} ${url.pathname}`;
     try {
       const id = deskId(request, response);
