@@ -1,5 +1,5 @@
 (() => {
-  const LINK = { connected: true, providerName: 'Scripted demo', model: 'no-model' };
+  const LINK = { connected: true, providerName: 'a script', model: 'no AI' };
   const WORD_DELAY_MS = 60;
   const DEFAULT_ORDER = 'A-1001';
 
@@ -33,9 +33,9 @@
   }
 
   function describeOrders(orders) {
-    const ids = (status) => orders.filter((order) => order.status === status).map((order) => order.id).join(', ');
-    return `There are ${orders.length} orders. Delivered: ${ids('delivered')}. Shipped: ${ids('shipped')}. `
-      + `Packed: ${ids('packed')}. Only delivered orders can be refunded.`;
+    const delivered = orders.filter((order) => order.status === 'delivered');
+    return `There are ${orders.length} orders. You can refund the ${delivered.length} delivered ones: `
+      + `${delivered.map((order) => order.id).join(', ')}.`;
   }
 
   function afterRefund(content, order) {

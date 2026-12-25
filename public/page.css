@@ -71,7 +71,7 @@ h1 {
 main {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 440px);
   gap: 28px;
   width: 100%;
   max-width: 1280px;
@@ -120,9 +120,12 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 
+.number, .customer {
+  white-space: nowrap;
+}
+
 .number {
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .amount {

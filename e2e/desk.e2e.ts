@@ -57,7 +57,7 @@ test('a read tool runs with no card and the answer streams', async ({ page }) =>
   await ask(page, 'Which orders are there?');
   await expect(answer(page)).toHaveText(/^There are 5/);
   const partial = await answer(page).innerText();
-  await expect(answer(page)).toContainText('can be refunded.');
+  await expect(answer(page)).toContainText('A-1004.');
   expect(partial.length).toBeLessThan((await answer(page).innerText()).length);
   await expect(card(page)).toHaveCount(0);
 });
@@ -71,7 +71,7 @@ test('Stop ends the answer and reaches the wallet', async ({ page }) => {
   const stopped = await page.evaluate(() => (window as unknown as { aiwallet: ScriptedWallet }).aiwallet.stopped);
   expect(stopped).toBe(1);
   await page.waitForTimeout(1500);
-  await expect(lastTurn(page)).not.toContainText('can be refunded.');
+  await expect(lastTurn(page)).not.toContainText('A-1004.');
 });
 
 test('Approve refunds once and the page shows it', async ({ page }) => {
