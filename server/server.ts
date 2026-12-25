@@ -3,7 +3,9 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { json } from 'node:stream/consumers';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import { OrderDesk } from './orders.ts';
 import { toolServer } from './tools.ts';
 import type { RefundRequest } from './tools.ts';
@@ -50,9 +52,15 @@ async function loseAnswer(fault: Fault, response: ServerResponse) {
   await closed;
 }
 
+async function declineNewerProtocol(request: IncomingMessage, response: ServerResponse) {
+  const { id } = await json(request) as { id: number | string };
+  const error = { code: ErrorCode.MethodNotFound, message: 'Method not found' };
+  response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id, error }));
+}
+
 async function serveMcp(request: IncomingMessage, response: ServerResponse, desk: Desk) {
-  if (request.method !== 'POST') {
-    response.writeHead(405, { allow: 'POST' }).end();
+  if (request.headers['mcp-method'] === 'server/discover') {
+    await declineNewerProtocol(request, response);
     return;
   }
   const tools = toolServer(desk.orders, async (refundRequest) => {
